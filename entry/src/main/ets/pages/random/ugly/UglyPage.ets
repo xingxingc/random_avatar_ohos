@@ -57,17 +57,16 @@ export struct UglyPage {
     this.pngBuffer = buffer
   }
 
-  async savePngToTemp(context: common.UIAbilityContext, buffer: ArrayBuffer) {
+  async savePngToTemp(context: common.UIAbilityContext, buffer: ArrayBuffer): Promise<string> {
     const tempDir = context.cacheDir;
     const fileName = `face_${Date.now()}.png`;
     const filePath = tempDir + '/' + fileName;
-    let file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
+    const file: fs.File = await fs.open(filePath, fs.OpenMode.CREATE | fs.OpenMode.READ_WRITE);
     try {
-      fs.writeSync(file.fd, buffer);
-
-      fs.fsyncSync(file.fd);
+      await fs.write(file.fd, buffer);
+      await fs.fsync(file.fd);
     } finally {
-      fs.closeSync(file);
+      await fs.close(file);
     }
     return filePath;
   }
